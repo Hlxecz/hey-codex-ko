@@ -22,11 +22,11 @@ final class AppController {
 
         var menuText: String {
             switch self {
-            case .stopped: return "Not listening right now"
-            case .starting: return "Warming up…"
-            case .listening: return "Listening"
-            case .activating: return "Opening ChatGPT Voice…"
-            case .latched: return "Voice is open. Close it in ChatGPT when you are done"
+            case .stopped: return "현재 감지하지 않는 중"
+            case .starting: return "준비 중…"
+            case .listening: return "호출어 감지 중"
+            case .activating: return "ChatGPT 음성 모드를 여는 중…"
+            case .latched: return "음성 대화 중입니다. 끝나면 ChatGPT에서 닫아 주세요"
             case .failed(let message): return message
             }
         }
@@ -309,7 +309,7 @@ final class AppController {
     func startListening() {
         guard audio == nil else { return }
         guard let modelsDirectory else {
-            status = .failed("The speech model is missing from this build. Reinstalling Hey Codex should fix it.")
+            status = .failed("음성 감지 모델이 없습니다. Hey Codex를 다시 설치해 주세요.")
             return
         }
         status = .starting
@@ -344,7 +344,7 @@ final class AppController {
             status = activation.isArmed ? .listening : .latched
         } catch {
             stopPipeline()
-            status = .failed("Could not start listening: \(error.localizedDescription)")
+            status = .failed("호출어 감지를 시작하지 못했습니다: \(error.localizedDescription)")
         }
     }
 
@@ -368,7 +368,7 @@ final class AppController {
         if refreshVoiceShortcutPermission() { return true }
         let granted = CGRequestPostEventAccess()
         if granted || refreshVoiceShortcutPermission() { return true }
-        status = .failed("Allow Hey Codex under Accessibility, then run the test again.")
+        status = .failed("시스템 설정에서 Hey Codex의 앱 제어 권한을 허용한 뒤 다시 테스트하세요.")
         return false
     }
 
@@ -396,7 +396,7 @@ final class AppController {
         activation.rearm()
         rearmWakeEngine()
         guard activation.beginLaunch() else {
-            completion(.failure(.shellFailed("Could not start a test just now. Give it a second and try again.")))
+            completion(.failure(.shellFailed("테스트를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.")))
             return
         }
         guard isChatGPTRunning else {
@@ -405,8 +405,8 @@ final class AppController {
             ensureChatGPTRunning { [weak self] started in
                 guard let self else { return }
                 guard started else {
-                    self.status = .failed("ChatGPT would not start. Try opening it yourself, then test again.")
-                    completion(.failure(.shellFailed("ChatGPT is not running, and Hey Codex could not start it. Open it yourself and try again.")))
+                    self.status = .failed("ChatGPT를 실행하지 못했습니다. 직접 실행한 뒤 다시 테스트하세요.")
+                    completion(.failure(.shellFailed("ChatGPT를 실행하지 못했습니다. ChatGPT를 직접 연 뒤 다시 시도하세요.")))
                     return
                 }
                 self.testVoiceShortcut(completion: completion)
@@ -470,10 +470,10 @@ final class AppController {
 
     func updateShortcut(key: String, control: Bool, option: Bool, command: Bool) throws {
         guard let normalized = VoiceShortcut.normalizedKey(key) else {
-            throw ValidationError("Pick one printable key, like V, ; or /.")
+            throw ValidationError("V, ;, /처럼 입력 가능한 키 하나를 선택하세요.")
         }
         let shortcut = VoiceShortcut(key: normalized, control: control, option: option, command: command)
-        guard shortcut.isUsable else { throw ValidationError("A hotkey needs at least one modifier plus a key.") }
+        guard shortcut.isUsable else { throw ValidationError("Control, Option, Command 중 하나 이상과 키를 함께 선택하세요.") }
         var updated = settings
         updated.voiceShortcut = shortcut
         try SettingsStore().save(updated)
@@ -486,7 +486,7 @@ final class AppController {
     /// into a wake phrase.
     func updateWakeSensitivity(threshold: Float) throws {
         guard (0.08...0.30).contains(threshold) else {
-            throw ValidationError("That sensitivity is outside the supported range.")
+            throw ValidationError("지원하지 않는 민감도 값입니다.")
         }
         var updated = settings
         updated.wakeKeywordsThreshold = threshold
@@ -506,10 +506,10 @@ final class AppController {
     /// is not necessarily detectable at the default threshold.
     func completeEnrollment(phrase: String, keywordLines: [String], threshold: Float) throws {
         guard let normalized = WakePhrase.normalize(phrase) else {
-            throw ValidationError("Type a wake phrase of a few plain words.")
+            throw ValidationError("영어 단어 몇 개로 된 호출어를 입력하세요.")
         }
         guard !keywordLines.isEmpty else {
-            throw ValidationError("Those recordings did not produce anything usable. Try recording again.")
+            throw ValidationError("녹음에서 사용할 수 있는 호출어를 찾지 못했습니다. 다시 녹음해 주세요.")
         }
         try keywords.save(lines: keywordLines)
         var updated = settings
@@ -548,7 +548,7 @@ final class AppController {
 
     var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-            ?? "development build"
+            ?? "개발 버전"
     }
 
     /// Ask GitHub for the latest release tag. This is the only network request
@@ -579,7 +579,7 @@ final class AppController {
                                             latestTag: parsed.tag,
                                             releaseURL: parsed.url)
             } else {
-                status = .failed("No response from GitHub.")
+                status = .failed("GitHub에서 응답이 없습니다.")
             }
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -611,7 +611,7 @@ final class AppController {
                 guard started else {
                     self.activation.completeLaunch(success: false)
                     self.rearmWakeEngine()
-                    self.status = .failed("ChatGPT would not start. Try opening it yourself, then test again.")
+                    self.status = .failed("ChatGPT를 실행하지 못했습니다. 직접 실행한 뒤 다시 테스트하세요.")
                     return
                 }
                 self.postAndConfirmLaunch()
@@ -666,7 +666,7 @@ final class AppController {
         if isChatGPTRunning {
             activation.completeLaunch(success: false)
             rearmWakeEngine()
-            status = .failed("Voice did not open. Check that \(settings.voiceShortcut.displayString) is set as the Voice chat hotkey in ChatGPT.")
+            status = .failed("음성 모드가 열리지 않았습니다. ChatGPT의 음성 대화 단축키가 \(settings.voiceShortcut.displayString)인지 확인하세요.")
             return
         }
         guard trust.isProven else {
@@ -684,7 +684,7 @@ final class AppController {
         }
         activation.completeLaunch(success: false)
         rearmWakeEngine()
-        status = .failed("Voice did not open. Make sure \(settings.voiceShortcut.displayString) is the Voice chat hotkey in ChatGPT, then try again.")
+        status = .failed("음성 모드가 열리지 않았습니다. ChatGPT의 음성 대화 단축키를 \(settings.voiceShortcut.displayString)로 맞춘 뒤 다시 시도하세요.")
     }
 
     /// Polls for the panel to reach `visible`. Returns false on timeout.

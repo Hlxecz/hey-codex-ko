@@ -18,11 +18,17 @@
     <string>0.1.7</string>
     <key>CFBundleVersion</key>
     <string>1</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ko</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ko</string>
+    </array>
     <key>LSMinimumSystemVersion</key>
     <string>14.4</string>
     <key>LSUIElement</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Hey Codex listens locally for your chosen wake phrase. Audio stays on this Mac.</string>
+    <string>영어 호출어 “Hey Codex”를 감지하기 위해 마이크를 사용합니다. 호출어 감지는 이 Mac에서만 처리합니다.</string>
 </dict>
 </plist>

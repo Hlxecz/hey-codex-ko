@@ -84,7 +84,7 @@ final class ProductWakePhraseTests: XCTestCase {
             }
             XCTAssertEqual(name, "encoder-epoch-12-avg-2-chunk-16-left-64.onnx")
             XCTAssertEqual(error.localizedDescription,
-                          "Missing wake-word model file: encoder-epoch-12-avg-2-chunk-16-left-64.onnx")
+                          "호출어 감지 모델 파일이 없습니다: encoder-epoch-12-avg-2-chunk-16-left-64.onnx")
         }
     }
 

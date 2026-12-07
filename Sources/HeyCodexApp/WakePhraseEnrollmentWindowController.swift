@@ -16,7 +16,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     /// reads as a hang. Indeterminate only - there is no percentage to compute
     /// for either stage, so this never fakes one.
     private let spinner = NSProgressIndicator()
-    private let startButton = NSButton(title: "Record It Three Times", target: nil, action: nil)
+    private let startButton = NSButton(title: "세 번 말해서 등록하기", target: nil, action: nil)
     private var recorder: EnrollmentRecorder?
     private var samples: [WakeEnrollment.Sample] = []
     private var didFinish = false
@@ -32,7 +32,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     /// enrollment can tell an unspottable phrase apart from a mic or delivery
     /// problem. Defaults to `.good` when the check never ran (no models directory).
     private var lastFitnessVerdict: WakePhraseFitness.Verdict = .good
-    private let titleLabel = NSTextField(labelWithString: "Pick your own wake phrase")
+    private let titleLabel = NSTextField(labelWithString: "나만의 호출어를 정해 보세요")
 
     init(controller: AppController, initialPhrase: String, finished: @escaping () -> Void) {
         self.controller = controller
@@ -40,7 +40,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         phraseField = NSTextField(string: initialPhrase)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 500, height: 310),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Enroll Wake Phrase"
+        window.title = "호출어 등록"
         window.center()
         super.init(window: window)
         window.delegate = self
@@ -61,12 +61,12 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
 
         titleLabel.font = .systemFont(ofSize: 19, weight: .semibold)
         root.addArrangedSubview(titleLabel)
-        root.addArrangedSubview(NSTextField(wrappingLabelWithString: "Type a phrase, then say it three times so Hey Codex learns your voice. Recordings stay on this Mac and are discarded afterward."))
+        root.addArrangedSubview(NSTextField(wrappingLabelWithString: "영어 호출어를 입력한 뒤 세 번 말해 주세요. 등록에 쓰는 녹음은 이 Mac에서 처리하고 이후 삭제합니다."))
         let presets = NSPopUpButton(frame: .zero, pullsDown: false)
         presets.addItems(withTitles: WakePhrase.presets)
-        presets.addItem(withTitle: "Custom…")
+        presets.addItem(withTitle: "직접 입력…")
         let current = phraseField.stringValue
-        presets.selectItem(withTitle: WakePhrase.presets.contains(current) ? current : "Custom…")
+        presets.selectItem(withTitle: WakePhrase.presets.contains(current) ? current : "직접 입력…")
         presets.target = self
         presets.action = #selector(choosePreset(_:))
         self.presetPicker = presets
@@ -76,7 +76,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         phraseRow.spacing = 10
         root.addArrangedSubview(phraseRow)
         detail.textColor = .secondaryLabelColor
-        detail.stringValue = "Short phrases work best: “Hey Jarvis”, “Wake Up Codex”, or your own name. Two or three words beats one word, since single words fire by accident more."
+        detail.stringValue = "“Hey Jarvis”, “Wake Up Codex”처럼 짧은 영어 문구가 좋습니다. 한 단어보다 두세 단어가 오작동을 줄이는 데 좋습니다."
         detail.maximumNumberOfLines = 0
         root.addArrangedSubview(detail)
         progress.font = .systemFont(ofSize: 14, weight: .medium)
@@ -84,7 +84,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         progress.preferredMaxLayoutWidth = 400
         progress.lineBreakMode = .byWordWrapping
         progress.widthAnchor.constraint(equalToConstant: 400).isActive = true
-        progress.stringValue = "Ready when you are"
+        progress.stringValue = "준비되면 시작하세요"
         spinner.style = .spinning
         spinner.isIndeterminate = true
         spinner.controlSize = .small
@@ -104,7 +104,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         buttons.orientation = .horizontal
         buttons.spacing = 10
         if controller.hasEnrolledWakePhrase {
-            let reset = NSButton(title: "Go Back to “Hey Codex”", target: self, action: #selector(resetToDefault))
+            let reset = NSButton(title: "기본 호출어 “Hey Codex”로 돌아가기", target: self, action: #selector(resetToDefault))
             reset.bezelStyle = .rounded
             buttons.addArrangedSubview(reset)
         }
@@ -116,7 +116,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     /// to be recorded. The keyword comes from this user's voice, so there is no
     /// such thing as a preset that skips enrollment.
     @objc private func choosePreset(_ sender: NSPopUpButton) {
-        guard let title = sender.titleOfSelectedItem, title != "Custom…" else { return }
+        guard let title = sender.titleOfSelectedItem, title != "직접 입력…" else { return }
         phraseField.stringValue = title
         refreshPendingState()
     }
@@ -133,27 +133,27 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         let pending = !typed.isEmpty
             && typed.compare(active, options: .caseInsensitive) != .orderedSame
         // A button that says Record must record. Finishing an enrollment, or
-        // resetting to the bundled phrase, repoints this button at "Done"; typing
+        // resetting to the bundled phrase, repoints this button at "완료"; typing
         // or picking a phrase afterwards has to point it back, or the window just
         // closes when you ask it to record.
         startButton.target = self
         startButton.action = #selector(start)
         acknowledgedRisk = false
         didSucceed = false
-        startButton.title = pending ? "Record “\(typed)” Three Times" : "Record It Three Times"
+        startButton.title = pending ? "“\(typed)” 세 번 말하기" : "세 번 말해서 등록하기"
         progress.textColor = pending ? .controlAccentColor : .labelColor
         progress.stringValue = pending
-            ? "“\(typed)” isn’t live yet. Record it three times to switch."
-            : "Ready when you are"
+            ? "“\(typed)”는 아직 적용되지 않았습니다. 세 번 말해 등록해 주세요."
+            : "준비되면 시작하세요"
     }
 
     @objc private func start() {
         guard let phrase = WakePhrase.normalize(phraseField.stringValue) else {
-            progress.stringValue = "Keep it between one and five words, up to 48 characters."
+            progress.stringValue = "1~5개 영어 단어로, 48자 이내로 입력하세요."
             return
         }
         if !WakePhrase.isRecommended(phrase) {
-            detail.stringValue = "Single words fire by accident more often. Two or three words work better, but you can carry on."
+            detail.stringValue = "한 단어는 잘못 반응하기 쉽습니다. 두세 단어를 권장하지만 그대로 진행할 수도 있습니다."
         }
         phraseField.isEnabled = false
         startButton.isEnabled = false
@@ -188,8 +188,8 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         // first run ever (see SynthesizedSpeech), so only the genuinely slow
         // first run gets told it is slow - every run after is honestly quick.
         progress.stringValue = SynthesizedSpeech.negativesCached
-            ? "Checking that phrase…"
-            : "Getting set up, one moment…"
+            ? "호출어 확인 중…"
+            : "준비 중입니다. 잠시 기다려 주세요…"
         setBusy(true)
 
         Task.detached { [weak self] in
@@ -214,11 +214,11 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
                     // spelling of the same phrase may work even when the full
                     // phrase does not.
                     let reason = WakePhraseFitness.startsWithUnspellableLetter(phrase)
-                        ? " This model can’t spell words starting with X or Z."
+                        ? " 이 모델은 X나 Z로 시작하는 단어를 처리하기 어렵습니다."
                         : ""
-                    self.warn("“\(phrase)” didn’t register in a quick test.\(reason) Your voice may still work. Record it and see.")
+                    self.warn("사전 테스트에서 “\(phrase)”를 감지하지 못했습니다.\(reason) 실제 목소리는 감지할 수도 있으니 녹음해서 확인해 보세요.")
                 case .tooCommon:
-                    self.warn("“\(phrase)” sounds like ordinary conversation. It might open Voice while you’re just talking.")
+                    self.warn("“\(phrase)”는 일상 대화와 비슷해 평소 말할 때 음성 모드가 열릴 수 있습니다.")
                 }
             }
         }
@@ -228,11 +228,11 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     private func warn(_ message: String) {
         guard !acknowledgedRisk else { beginRecording(); return }
         acknowledgedRisk = true
-        progress.attributedStringValue = hint(message + " Or press Record It Anyway.",
-                                              bold: ["Record It Anyway"], color: .systemOrange)
+        progress.attributedStringValue = hint(message + " 또는 ‘그래도 등록하기’를 누르세요.",
+                                              bold: ["그래도 등록하기"], color: .systemOrange)
         phraseField.isEnabled = true
         startButton.isEnabled = true
-        startButton.title = "Record It Anyway"
+        startButton.title = "그래도 등록하기"
     }
 
     private func beginRecording() {
@@ -271,7 +271,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     private func recordNext() {
         guard samples.count < 3 else { finishEnrollment(); return }
         guard let models = controller.modelsDirectory else {
-            progress.stringValue = "The speech model is missing from this build. Close this window and reinstall Hey Codex."
+            progress.stringValue = "음성 감지 모델이 없습니다. 이 창을 닫고 Hey Codex를 다시 설치해 주세요."
             return
         }
         let kwsModel = models.appendingPathComponent("sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01")
@@ -280,14 +280,14 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         // that is not listening yet, which reads as a failed capture and makes
         // them repeat themselves.
         progress.textColor = .secondaryLabelColor
-        progress.stringValue = "Warming up the microphone…"
+        progress.stringValue = "마이크 준비 중…"
         let kind: WakeEnrollment.Sample.Kind = samples.count < 2 ? .isolated : .natural
         let recorder = EnrollmentRecorder(endpointSilenceMs: controller.settings.endpointSilenceMs)
         self.recorder = recorder
         do {
             try recorder.record(
                 onSpeechStart: { [weak self] in
-                    Task { @MainActor in self?.progress.stringValue = "Listening…" }
+                    Task { @MainActor in self?.progress.stringValue = "듣는 중…" }
                 },
                 onClip: { [weak self] clip in
                     Task { @MainActor in self?.accept(clip, kind: kind, models: kwsModel) }
@@ -298,11 +298,11 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                 guard let self, self.recorder === recorder else { return }
                 self.progress.textColor = .labelColor
-                self.progress.stringValue = "Recording \(index) of 3, say “\(phrase)” now"
+                self.progress.stringValue = "3회 중 \(index)번째입니다. 지금 “\(phrase)”라고 말하세요"
             }
         } catch {
             progress.textColor = .systemRed
-            progress.stringValue = "The microphone is not available: \(error.localizedDescription)"
+            progress.stringValue = "마이크를 사용할 수 없습니다: \(error.localizedDescription)"
             startButton.isEnabled = true
         }
     }
@@ -310,7 +310,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     private func accept(_ clip: [Float], kind: WakeEnrollment.Sample.Kind, models: URL) {
         recorder?.stop()
         recorder = nil
-        progress.stringValue = "Checking that one…"
+        progress.stringValue = "방금 녹음을 확인하는 중…"
         Task.detached { [weak self] in
             let tokens = KwsDebug.decodeTokens(modelDir: models, samples: clip).tokens
             let usable = WakeEnrollment.isPlausibleWake(tokens: tokens)
@@ -318,10 +318,10 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
                 guard let self else { return }
                 if usable {
                     self.samples.append(.init(audio: clip, kind: kind))
-                    self.progress.stringValue = "Got it. \(self.samples.count) of 3 recorded"
+                    self.progress.stringValue = "확인했습니다. 3회 중 \(self.samples.count)회 녹음 완료"
                 } else {
                     self.progress.textColor = .systemOrange
-                    self.progress.stringValue = "Didn’t quite catch that. Say the phrase at a normal pace, then pause."
+                    self.progress.stringValue = "잘 듣지 못했습니다. 평소 속도로 호출어를 말한 뒤 잠시 멈춰 주세요."
                 }
             }
             try? await Task.sleep(for: .milliseconds(500))
@@ -336,8 +336,8 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
 
         progress.textColor = .labelColor
         progress.stringValue = SynthesizedSpeech.negativesCached
-            ? "Tuning it to your voice…"
-            : "Getting set up, one moment…"
+            ? "목소리에 맞게 조정하는 중…"
+            : "준비 중입니다. 잠시 기다려 주세요…"
         setBusy(true)
         let captured = samples.map(\.audio)
 
@@ -359,7 +359,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
                 calibration: calibration,
                 onCandidate: { candidate in
                     Task { @MainActor [weak self] in
-                        self?.progress.stringValue = "Tuning “\(candidate)”…"
+                        self?.progress.stringValue = "“\(candidate)” 감지 조정 중…"
                     }
                 })
 
@@ -406,7 +406,7 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
                 guard let search else {
                     self.progress.textColor = .systemOrange
                     self.progress.stringValue = diagnosticTokens.isEmpty
-                        ? "This model can’t spell that phrase. Try different words."
+                        ? "이 모델은 해당 호출어를 처리할 수 없습니다. 다른 영어 단어를 선택하세요."
                         : self.failureMessage(firedCount: failedFiredCount)
                     self.phraseField.isEnabled = true
                     self.startButton.isEnabled = true
@@ -436,12 +436,12 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     /// are the likely problem, and mic and delivery advice are fair.
     private func failureMessage(firedCount: Int) -> String {
         guard firedCount == 0 else {
-            return "Only \(firedCount) of 3 recordings triggered it.\nTry again, saying it the same way each time."
+            return "녹음 3개 중 \(firedCount)개만 감지했습니다.\n매번 같은 방식으로 말하며 다시 등록해 주세요."
         }
         if lastFitnessVerdict == .cannotSpot {
-            return "This phrase looks like the problem, not your microphone.\nTry a different phrase."
+            return "마이크보다 호출어 자체를 감지하기 어려운 것으로 보입니다.\n다른 영어 호출어로 시도해 주세요."
         }
-        return "None of the three recordings triggered it.\nCheck your microphone, then try again."
+        return "녹음 3개를 모두 감지하지 못했습니다.\n마이크를 확인한 뒤 다시 시도해 주세요."
     }
 
     /// Confirmation belongs in this window. An NSAlert here was the only modal in
@@ -453,22 +453,22 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
     private func showSuccess(phrase: String, candidate: WakeCandidateSearch.Candidate,
                              result: WakeCalibration.Result) {
         didSucceed = true
-        titleLabel.stringValue = "“\(phrase)” is your wake phrase"
-        var lines = ["Try it now: say “\(phrase)” and ChatGPT Voice should open."]
+        titleLabel.stringValue = "호출어가 “\(phrase)”로 설정되었습니다"
+        var lines = ["이제 “\(phrase)”라고 말해 ChatGPT 음성 모드가 열리는지 확인하세요."]
         if !candidate.isFullPhrase {
-            lines.append("For reliability, Hey Codex actually listens for “\(candidate.phrase)”, not the full phrase. Say that part clearly.")
+            lines.append("감지 정확도를 위해 전체 호출어 중 “\(candidate.phrase)” 부분을 사용합니다. 이 부분을 또렷하게 말해 주세요.")
         }
         if !result.allFired {
-            lines.append("Two of three takes matched. That’s enough, but re-record if it feels unreliable.")
+            lines.append("3회 중 2회 감지에 성공했습니다. 사용할 수 있지만 잘 반응하지 않으면 다시 등록해 주세요.")
         }
         if result.isMarginal {
-            lines.append("It needed high sensitivity, so it may trigger by accident sometimes. A longer or more distinctive phrase usually works better.")
+            lines.append("높은 민감도가 필요해 잘못 반응할 수 있습니다. 조금 더 길거나 구별하기 쉬운 호출어를 권장합니다.")
         }
         detail.stringValue = lines.joined(separator: "\n\n")
         progress.textColor = .systemGreen
-        progress.stringValue = "Saved and listening."
+        progress.stringValue = "저장했습니다. 호출어 감지 중입니다."
         phraseField.isEnabled = false
-        startButton.title = "Done"
+        startButton.title = "완료"
         startButton.isEnabled = true
         startButton.target = self
         startButton.action = #selector(closeAfterSuccess)
@@ -482,12 +482,12 @@ final class WakePhraseEnrollmentWindowController: NSWindowController, NSWindowDe
         do {
             try controller.resetWakePhraseToDefault()
             phraseField.stringValue = "Hey Codex"
-            titleLabel.stringValue = "Back to “Hey Codex”"
-            detail.stringValue = "Your recorded phrase is gone. The built-in “Hey Codex” is listening again."
+            titleLabel.stringValue = "기본 호출어 “Hey Codex”로 돌아왔습니다"
+            detail.stringValue = "등록한 호출어를 삭제하고 기본 호출어 “Hey Codex” 감지를 다시 시작했습니다."
             progress.textColor = .systemGreen
-            progress.stringValue = "Saved."
+            progress.stringValue = "저장했습니다."
             didSucceed = true
-            startButton.title = "Done"
+            startButton.title = "완료"
             startButton.target = self
             startButton.action = #selector(closeAfterSuccess)
             startButton.isEnabled = true

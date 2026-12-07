@@ -36,16 +36,16 @@ public struct CommandExecutor: Sendable {
                 // A wake phrase must never surprise someone with a macOS privacy
                 // dialog, and reporting the missing capability here keeps the
                 // user on a clear, repeatable path to repair it.
-                completion(.failure(.shellFailed("Hey Codex needs Accessibility permission before it can press the hotkey. Open Setup from the menu bar to sort that out.")))
+                completion(.failure(.shellFailed("단축키를 입력하려면 앱 제어 권한이 필요합니다. 메뉴 막대에서 초기 설정을 열어 권한을 허용하세요.")))
                 return
             }
             let shortcut = settings.voiceShortcut
             guard shortcut.isUsable, let keyCode = shortcut.virtualKeyCode else {
-                completion(.failure(.shellFailed("That hotkey key is not supported. Pick another one in Hey Codex settings.")))
+                completion(.failure(.shellFailed("지원하지 않는 단축키입니다. Hey Codex 설정에서 다른 키를 선택하세요.")))
                 return
             }
             guard let source = CGEventSource(stateID: .hidSystemState) else {
-                completion(.failure(.shellFailed("macOS would not let Hey Codex build the keystroke. Try again in a moment.")))
+                completion(.failure(.shellFailed("macOS에서 단축키 입력을 준비하지 못했습니다. 잠시 후 다시 시도하세요.")))
                 return
             }
             // Always post to the system HID tap, never to ChatGPT's pid, even
@@ -77,7 +77,7 @@ public struct CommandExecutor: Sendable {
                 guard let event = CGEvent(keyboardEventSource: source,
                                           virtualKey: modifier.keyCode,
                                           keyDown: true) else {
-                    completion(.failure(.shellFailed("macOS would not let Hey Codex build the keystroke. Try again in a moment.")))
+                    completion(.failure(.shellFailed("macOS에서 단축키 입력을 준비하지 못했습니다. 잠시 후 다시 시도하세요.")))
                     return
                 }
                 event.flags = flags
@@ -87,7 +87,7 @@ public struct CommandExecutor: Sendable {
                                      virtualKey: CGKeyCode(keyCode), keyDown: true),
                   let up = CGEvent(keyboardEventSource: source,
                                    virtualKey: CGKeyCode(keyCode), keyDown: false) else {
-                completion(.failure(.shellFailed("macOS would not let Hey Codex build the keystroke. Try again in a moment.")))
+                completion(.failure(.shellFailed("macOS에서 단축키 입력을 준비하지 못했습니다. 잠시 후 다시 시도하세요.")))
                 return
             }
             down.flags = flags
@@ -99,7 +99,7 @@ public struct CommandExecutor: Sendable {
                 guard let event = CGEvent(keyboardEventSource: source,
                                           virtualKey: modifier.keyCode,
                                           keyDown: false) else {
-                    completion(.failure(.shellFailed("macOS would not let Hey Codex finish the keystroke. Try again in a moment.")))
+                    completion(.failure(.shellFailed("macOS에서 단축키 입력을 마치지 못했습니다. 잠시 후 다시 시도하세요.")))
                     return
                 }
                 event.flags = flags

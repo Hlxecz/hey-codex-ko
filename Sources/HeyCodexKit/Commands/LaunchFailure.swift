@@ -19,7 +19,7 @@ public enum LaunchFailure: Error, Equatable, Sendable, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .shellFailed(let msg):
-            return "The command failed to run - \(msg)"
+            return "실행하지 못했습니다: \(msg)"
         }
     }
 
@@ -44,7 +44,7 @@ public enum LaunchFailure: Error, Equatable, Sendable, LocalizedError {
     public var islandMessage: String {
         switch self {
         case .shellFailed:
-            return "Command failed"
+            return "실행 실패"
         }
     }
 }

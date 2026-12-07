@@ -13,7 +13,7 @@ public final class WakeWordEngine {
 
         public var errorDescription: String? {
             switch self {
-            case .missingModelFile(let name): return "Missing wake-word model file: \(name)"
+            case .missingModelFile(let name): return "호출어 감지 모델 파일이 없습니다: \(name)"
             }
         }
     }

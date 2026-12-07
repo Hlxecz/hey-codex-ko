@@ -9,7 +9,7 @@ final class SettingsWindowController: NSWindowController {
     private let option = NSButton(checkboxWithTitle: "Option", target: nil, action: nil)
     private let command = NSButton(checkboxWithTitle: "Command", target: nil, action: nil)
     private let sensitivity = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let autoUpdates = NSButton(checkboxWithTitle: "Check for updates automatically",
+    private let autoUpdates = NSButton(checkboxWithTitle: "자동으로 업데이트 확인",
                                        target: nil, action: nil)
     private let inputDevice = NSPopUpButton(frame: .zero, pullsDown: false)
     private let inputHint = NSTextField(wrappingLabelWithString: "")
@@ -30,7 +30,7 @@ final class SettingsWindowController: NSWindowController {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 540),
                               styleMask: [.titled, .closable, .miniaturizable],
                               backing: .buffered, defer: false)
-        window.title = "Hey Codex Settings"
+        window.title = "Hey Codex 설정"
         window.isMovableByWindowBackground = true
         window.center()
         super.init(window: window)
@@ -58,20 +58,20 @@ final class SettingsWindowController: NSWindowController {
         window.contentView = root
 
         // Wake phrase ------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("Your wake phrase"))
+        root.addArrangedSubview(sectionHeader("호출어"))
         phraseValue.font = .systemFont(ofSize: 15, weight: .medium)
         let phraseRow = NSStackView(views: [phraseValue,
-                                            NSButton(title: "Change…", target: self,
+                                            NSButton(title: "변경…", target: self,
                                                      action: #selector(changeWakePhrase))])
         phraseRow.orientation = .horizontal
         phraseRow.spacing = 12
         root.addArrangedSubview(phraseRow)
-        root.addArrangedSubview(hint("Use anything you like: “Hey Jarvis”, “Hey Computer”, or something only you would say. Two or three words works best, since single words go off by accident."))
+        root.addArrangedSubview(hint("“Hey Jarvis”, “Hey Computer”처럼 영어 호출어를 정할 수 있습니다. 한 단어보다 두세 단어가 오작동을 줄이는 데 좋습니다."))
 
         root.addArrangedSubview(rule())
 
         // Microphone -------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("Microphone"))
+        root.addArrangedSubview(sectionHeader("마이크"))
         inputDevice.target = self
         inputDevice.action = #selector(saveInputDevice)
         root.addArrangedSubview(inputDevice)
@@ -84,23 +84,23 @@ final class SettingsWindowController: NSWindowController {
         root.addArrangedSubview(rule())
 
         // Shortcut ---------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("ChatGPT Voice hotkey"))
-        root.addArrangedSubview(body("Hey Codex presses this for you, so it has to match the Voice chat hotkey set in ChatGPT. Change it in both places or neither."))
+        root.addArrangedSubview(sectionHeader("ChatGPT 음성 모드 단축키"))
+        root.addArrangedSubview(body("Hey Codex가 이 단축키를 대신 누릅니다. ChatGPT에 설정한 음성 대화 단축키와 같아야 합니다."))
         // Modifiers and the key live on separate rows. Inline, the "Command"
-        // checkbox sat flush against the "Key" field label and the row read as
+        // checkbox sat flush against the "키" field label and the row read as
         // "Command Key" - a misparse this window can least afford.
         let modifiers = NSStackView(views: [control, option, command])
         modifiers.orientation = .horizontal
         modifiers.spacing = 14
         root.addArrangedSubview(modifiers)
 
-        let keyLabel = NSTextField(labelWithString: "Key")
+        let keyLabel = NSTextField(labelWithString: "키")
         keyLabel.font = .systemFont(ofSize: 13)
         keyLabel.textColor = .labelColor
         shortcutKey.alignment = .center
         shortcutKey.maximumNumberOfLines = 1
         shortcutKey.widthAnchor.constraint(equalToConstant: 40).isActive = true
-        let saveShortcutButton = NSButton(title: "Save", target: self, action: #selector(saveShortcut))
+        let saveShortcutButton = NSButton(title: "저장", target: self, action: #selector(saveShortcut))
         let keyRow = NSStackView(views: [keyLabel, shortcutKey, saveShortcutButton])
         keyRow.orientation = .horizontal
         keyRow.spacing = 8
@@ -110,28 +110,28 @@ final class SettingsWindowController: NSWindowController {
         root.addArrangedSubview(rule())
 
         // Sensitivity ------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("Wake sensitivity"))
-        sensitivity.addItems(withTitles: ["Balanced", "More sensitive", "Maximum sensitivity"])
+        root.addArrangedSubview(sectionHeader("호출어 감지 민감도"))
+        sensitivity.addItems(withTitles: ["기본", "높음", "최대"])
         sensitivity.target = self
         sensitivity.action = #selector(saveSensitivity)
         root.addArrangedSubview(sensitivity)
-        root.addArrangedSubview(hint("Higher sensitivity picks up a quieter voice, at the cost of the occasional false start. Balanced suits most people."))
+        root.addArrangedSubview(hint("민감도를 높이면 작은 목소리도 감지하지만 잘못 반응할 수 있습니다. 먼저 ‘기본’으로 사용해 보세요."))
 
         root.addArrangedSubview(rule())
 
         // Updates ----------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("Updates"))
+        root.addArrangedSubview(sectionHeader("업데이트"))
         autoUpdates.target = self
         autoUpdates.action = #selector(saveAutoUpdates)
         root.addArrangedSubview(autoUpdates)
-        root.addArrangedSubview(hint("Once a day, Hey Codex asks GitHub whether there is a newer version. That is the only network request it ever makes, and switching this off means it makes none at all."))
+        root.addArrangedSubview(hint("하루 한 번 GitHub에서 새 버전이 있는지 확인합니다. 이 옵션을 끄면 Hey Codex는 네트워크에 연결하지 않습니다."))
 
         root.addArrangedSubview(rule())
 
         // Privacy ----------------------------------------------------------
-        root.addArrangedSubview(sectionHeader("Privacy"))
-        root.addArrangedSubview(body("Everything you say is processed here on your Mac. By default, none of it is recorded, stored, or sent anywhere."))
-        root.addArrangedSubview(hint("It uses the microphone to hear your phrase and Accessibility to press the hotkey. That is the whole list."))
+        root.addArrangedSubview(sectionHeader("개인정보 보호"))
+        root.addArrangedSubview(body("호출어는 이 Mac에서 처리합니다. 기본적으로 음성을 녹음·저장하거나 외부로 전송하지 않습니다."))
+        root.addArrangedSubview(hint("마이크는 호출어 감지에, 앱 제어 권한은 단축키 입력에 사용합니다."))
 
         notice.font = .systemFont(ofSize: 12, weight: .medium)
         notice.maximumNumberOfLines = 0
@@ -160,7 +160,7 @@ final class SettingsWindowController: NSWindowController {
         let devices = controller.availableInputDevices
         inputDevice.removeAllItems()
         inputDeviceUIDs = [nil]
-        inputDevice.addItem(withTitle: "Automatic (follows your Mac)")
+        inputDevice.addItem(withTitle: "자동 (Mac의 입력 기기 사용)")
         for device in devices {
             inputDevice.addItem(withTitle: device.name)
             inputDeviceUIDs.append(device.uid)
@@ -172,8 +172,8 @@ final class SettingsWindowController: NSWindowController {
             // Saved but not plugged in. Keep it listed and selected rather than
             // silently rewriting the preference, so reconnecting just works. Name
             // it, because a bare "Not connected" tells the user nothing.
-            let name = controller.settings.inputDeviceName ?? "Chosen microphone"
-            inputDevice.addItem(withTitle: "\(name) (not connected)")
+            let name = controller.settings.inputDeviceName ?? "선택한 마이크"
+            inputDevice.addItem(withTitle: "\(name) (연결 안 됨)")
             inputDeviceUIDs.append(chosen)
             inputDevice.selectItem(at: inputDeviceUIDs.count - 1)
         } else {
@@ -181,17 +181,17 @@ final class SettingsWindowController: NSWindowController {
         }
 
         if devices.isEmpty {
-            inputHint.stringValue = "No microphone is connected. Hey Codex cannot hear anything until one is."
+            inputHint.stringValue = "연결된 마이크가 없습니다. 마이크를 연결해야 호출어를 감지할 수 있습니다."
         } else if controller.chosenInputUnavailable {
-            let chosen = controller.settings.inputDeviceName ?? "Your chosen microphone"
-            inputHint.stringValue = "\(chosen) is not connected right now, so Hey Codex is listening on \(controller.activeInputName ?? "another microphone") instead. It will switch back on its own when \(chosen) reconnects. Choose “Automatic” if you would rather it stopped waiting."
+            let chosen = controller.settings.inputDeviceName ?? "선택한 마이크"
+            inputHint.stringValue = "\(chosen) 연결이 끊겨 \(controller.activeInputName ?? "다른 마이크")를 사용 중입니다. 다시 연결되면 자동으로 돌아갑니다. Mac의 입력 설정을 따르려면 ‘자동’을 선택하세요."
         } else if controller.settings.inputDeviceUID == nil {
-            let active = controller.activeInputName ?? "your current microphone"
-            inputHint.stringValue = "Listening on \(active). Hey Codex uses whichever microphone your Mac is set to, so switch input in System Settings, Sound and it follows along. Pick a specific microphone below only if you want to override that."
+            let active = controller.activeInputName ?? "현재 마이크"
+            inputHint.stringValue = "사용 중인 마이크: \(active). 시스템 설정 → 사운드에서 입력 기기를 바꾸면 자동으로 따라갑니다. 특정 마이크만 사용하려면 목록에서 선택하세요."
         } else if let active = controller.activeInputName {
-            inputHint.stringValue = "Locked to \(active), so Hey Codex will keep using it even if your Mac switches to something else. Choose “Automatic” at the top of this list to follow your Mac again."
+            inputHint.stringValue = "\(active)로 고정되어 있습니다. Mac의 입력 기기를 바꿔도 이 마이크를 사용합니다. Mac 설정을 따르려면 목록의 ‘자동’을 선택하세요."
         } else {
-            inputHint.stringValue = "Connect earbuds or a USB microphone and they will appear here."
+            inputHint.stringValue = "이어폰이나 USB 마이크를 연결하면 여기에 표시됩니다."
         }
     }
 
@@ -206,7 +206,7 @@ final class SettingsWindowController: NSWindowController {
         do {
             try controller.selectInputDevice(uid: uid)
             notice.textColor = .systemGreen
-            notice.stringValue = "Saved. Listening restarted on \(controller.activeInputName ?? "the new microphone")."
+            notice.stringValue = "저장했습니다. \(controller.activeInputName ?? "새 마이크")로 감지를 다시 시작했습니다."
             reloadInputDevices()
         } catch { show(error.localizedDescription) }
     }
@@ -216,8 +216,8 @@ final class SettingsWindowController: NSWindowController {
             try controller.setAutomaticUpdateChecks(autoUpdates.state == .on)
             notice.textColor = .systemGreen
             notice.stringValue = autoUpdates.state == .on
-                ? "Saved. Hey Codex will check for new versions once a day."
-                : "Saved. Update checks are off, so Hey Codex will not touch the network at all."
+                ? "저장했습니다. 하루 한 번 새 버전을 확인합니다."
+                : "저장했습니다. 업데이트 확인을 꺼서 네트워크에 연결하지 않습니다."
         } catch { show(error.localizedDescription) }
     }
 
@@ -237,7 +237,7 @@ final class SettingsWindowController: NSWindowController {
         do {
             try controller.updateWakeSensitivity(threshold: threshold)
             notice.textColor = .systemGreen
-            notice.stringValue = "Saved. Listening restarted with the new sensitivity."
+            notice.stringValue = "저장했습니다. 새 민감도로 감지를 다시 시작했습니다."
         } catch { show(error.localizedDescription) }
     }
 
@@ -248,7 +248,7 @@ final class SettingsWindowController: NSWindowController {
                                           option: option.state == .on,
                                           command: command.state == .on)
             notice.textColor = .systemGreen
-            notice.stringValue = "Saved. Remember to set the same combination in ChatGPT under Settings, then Voice."
+            notice.stringValue = "저장했습니다. ChatGPT의 설정 → 음성에서도 같은 단축키를 지정하세요."
         } catch { show(error.localizedDescription) }
     }
 

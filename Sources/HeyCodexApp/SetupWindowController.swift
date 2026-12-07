@@ -35,10 +35,10 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
 
     /// Permission rows, built once and updated in place so the ticks can change
     /// while the user is looking at them.
-    private let micRow = PermissionRow(title: "Microphone",
-                                       reason: "So it can hear your phrase. Audio is processed here and never leaves your Mac.")
-    private let axRow = PermissionRow(title: "Accessibility",
-                                      reason: "So it can press the ChatGPT Voice hotkey on your behalf. That is all it does with this.")
+    private let micRow = PermissionRow(title: "마이크",
+                                       reason: "호출어를 듣기 위해 필요합니다. 음성은 이 Mac에서만 처리합니다.")
+    private let axRow = PermissionRow(title: "앱 제어 권한",
+                                      reason: "ChatGPT 음성 모드 단축키를 대신 누르기 위해 필요합니다.")
     private let permissionsStack = NSStackView()
     /// The escape hatch. Granting Accessibility by adding the app in System
     /// Settings, rather than through the app's own prompt, does not always reach
@@ -46,7 +46,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
     /// so the automatic post-grant relaunch never triggers and setup has no way
     /// forward. A restart the user can press does not depend on macOS
     /// volunteering anything.
-    private let restartButton = NSButton(title: "Already allowed it? Restart Hey Codex",
+    private let restartButton = NSButton(title: "이미 허용했나요? Hey Codex 다시 실행",
                                         target: nil, action: nil)
 
     /// The hotkey editor lives on the test page. Telling people to change
@@ -70,7 +70,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
         self.page = page
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 400),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Hey Codex Setup"
+        window.title = "Hey Codex 초기 설정"
         window.isReleasedWhenClosed = false
         window.level = .floating
         window.center()
@@ -134,7 +134,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
         }
         root.addArrangedSubview(permissionsStack)
 
-        let keyLabel = NSTextField(labelWithString: "Key")
+        let keyLabel = NSTextField(labelWithString: "키")
         keyLabel.font = .systemFont(ofSize: 13)
         keyField.alignment = .center
         keyField.widthAnchor.constraint(equalToConstant: 40).isActive = true
@@ -190,101 +190,100 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func renderWelcome() {
-        progressLabel.stringValue = "STEP 1 OF 3"
-        heading.stringValue = "Welcome to Hey Codex"
+        progressLabel.stringValue = "1 / 3단계"
+        heading.stringValue = "Hey Codex에 오신 것을 환영합니다"
         // Name the default phrase, not the enrolled one. This page also offers
         // "Hey Jarvis" as the example of a custom phrase, so interpolating a
         // user's own phrase here reads as a contradiction.
         setBody("""
-            Say your launch phrase and Voice opens from anywhere.
+            어떤 앱을 쓰고 있든 “Hey Codex”라고 부르면 음성 모드가 열립니다.
 
-            🎙  Listens for “Hey Codex” and nothing else
-            🔒  Runs offline on this Mac. No recording, no uploads, no account
-            ⌨️  Activates the same Voice hotkey you would press yourself
-            ✨  Want a custom phrase like “Hey Jarvis” instead? Do it in Settings
+            🎙  영어 호출어 “Hey Codex”를 감지합니다
+            🔒  호출어 감지는 이 Mac에서만 처리합니다
+            ⌨️  ChatGPT의 음성 모드 단축키를 대신 누릅니다
+            ✨  설정에서 “Hey Jarvis” 같은 영어 호출어로 바꿀 수 있습니다
 
-            Just needs two permissions, setup in about a minute, and you are done.
+            두 가지 권한을 허용하면 테스트를 시작할 수 있습니다.
             """)
         permissionsStack.isHidden = true
         hotkeyStack.isHidden = true
         detail.stringValue = ""
-        primary.title = "Let's Go"
+        primary.title = "시작하기"
         primary.target = self
         primary.action = #selector(goToPermissions)
         primary.keyEquivalent = "\r"
         primary.isHidden = false
-        secondary.title = "Later"
+        secondary.title = "나중에"
         secondary.target = self
         secondary.action = #selector(closeSetup)
         secondary.isHidden = false
     }
 
     private func renderPermissions() {
-        progressLabel.stringValue = "STEP 2 OF 3"
-        heading.stringValue = "Two quick permissions"
+        progressLabel.stringValue = "2 / 3단계"
+        heading.stringValue = "두 가지 권한을 허용해 주세요"
         setBody("""
-            macOS will ask about each one separately. Grant them below and this page \
-            ticks along with you, so there is nothing to come back and confirm.
+            마이크와 앱 제어 권한을 각각 허용해 주세요. \
+            허용하면 이 화면에 자동으로 반영됩니다.
             """)
         permissionsStack.isHidden = false
         hotkeyStack.isHidden = true
         refreshPermissionRows()
-        primary.title = "Continue"
+        primary.title = "계속"
         primary.target = self
         primary.action = #selector(goToTest)
         primary.keyEquivalent = "\r"
         primary.isHidden = false
         primary.isEnabled = controller.setupState.isComplete
         restartButton.isHidden = controller.setupState.isComplete
-        secondary.title = "Not Now"
+        secondary.title = "나중에"
         secondary.target = self
         secondary.action = #selector(closeSetup)
         secondary.isHidden = false
     }
 
     private func renderTest() {
-        progressLabel.stringValue = "STEP 3 OF 3"
-        heading.stringValue = "Match the Voice hotkey"
+        progressLabel.stringValue = "3 / 3단계"
+        heading.stringValue = "음성 모드 단축키를 맞춰 주세요"
         permissionsStack.isHidden = true
         if !controller.isChatGPTInstalled {
             setBody("""
-                Hey Codex works by pressing a hotkey inside the ChatGPT desktop app, and it \
-                is not installed on this Mac yet. Grab it first and then come back here.
+                Hey Codex는 ChatGPT 데스크톱 앱의 음성 모드 단축키를 사용합니다. \
+                먼저 Mac용 ChatGPT를 설치한 뒤 돌아와 주세요.
                 """)
             hotkeyStack.isHidden = true
             detail.stringValue = ""
-            primary.title = "Get ChatGPT for Mac"
+            primary.title = "Mac용 ChatGPT 다운로드"
             primary.target = self
             primary.action = #selector(openChatGPTDownload)
             primary.isEnabled = true
-            secondary.title = "Done"
+            secondary.title = "완료"
             secondary.target = self
             secondary.action = #selector(closeSetup)
             secondary.isHidden = false
             return
         }
         setBody("""
-            Last thing: Hey Codex needs to know which hotkey opens Voice in ChatGPT, because \
-            that is the key it presses for you.
+            마지막으로 ChatGPT에서 음성 모드를 여는 단축키를 맞춰 주세요.
 
-            Check ChatGPT under Settings, then Voice. If it already shows a Voice chat hotkey, \
-            set the same one below. If it is empty, set it to anything and match it here.
+            ChatGPT의 설정 → 음성(Voice)에서 음성 대화 단축키를 확인하고 \
+            아래에 똑같이 설정하세요. 비어 있다면 먼저 ChatGPT에서 지정하세요.
             """)
         hotkeyStack.isHidden = false
         loadHotkeyFields()
         detail.attributedStringValue = hint("""
-            ✨  Want a different phrase?
+            ✨  다른 영어 호출어를 쓰고 싶나요?
 
-            Use anything you like: “Hey Jarvis”, “Hey Computer”, your dog's name.
-            From the menu bar icon, choose Use My Own Wake Phrase, say it three times, and it is yours.
-            """, bold: ["Use My Own Wake Phrase"])
-        primary.title = "Save and Test"
+            메뉴 막대에서 ‘나만의 호출어 설정’을 선택한 뒤 세 번 말하면 등록됩니다. \
+            “Hey Jarvis”, “Hey Computer” 같은 짧은 영어 문구가 좋습니다.
+            """, bold: ["나만의 호출어 설정"])
+        primary.title = "저장하고 테스트"
         primary.target = self
         primary.action = #selector(runTest)
         primary.keyEquivalent = "\r"
         primary.isEnabled = true
         primary.isHidden = false
-        secondary.title = "Done"
+        secondary.title = "완료"
         secondary.target = self
         secondary.action = #selector(closeSetup)
         secondary.isHidden = false
@@ -297,18 +296,18 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
 
     private func refreshPermissionRows() {
         micRow.setGranted(controller.isMicrophoneAuthorized,
-                          actionTitle: controller.needsMicrophoneSettings ? "Open Settings" : "Allow")
+                          actionTitle: controller.needsMicrophoneSettings ? "설정 열기" : "허용")
         switch controller.setupState {
         case .ready:
-            axRow.setGranted(true, actionTitle: "Allow")
+            axRow.setGranted(true, actionTitle: "허용")
         default:
             // Mid-grant, or not granted. Either way this is not done yet, and
             // showing a tick next to a disabled Continue button reads as a bug.
             // Once a relaunch has already been spent and it is still stuck -
             // whether the row is stale for this build or the grant never
-            // landed at all - "Allow" cannot do anything further, so the
+            // landed at all - "허용" cannot do anything further, so the
             // button sends them to the pane instead of pretending otherwise.
-            axRow.setGranted(false, actionTitle: controller.accessibilityGrantIsStale ? "Open Settings" : "Allow")
+            axRow.setGranted(false, actionTitle: controller.accessibilityGrantIsStale ? "설정 열기" : "허용")
         }
         primary.isEnabled = controller.setupState.isComplete
         restartButton.isHidden = controller.setupState.isComplete
@@ -330,32 +329,32 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
         switch controller.setupState {
         case .needsMicrophone:
             return """
-                Microphone is blocking Continue.
-                • Click Allow next to Microphone.
-                • Accessibility comes after.
+                마이크 권한이 있어야 계속할 수 있습니다.
+                • 마이크 옆 ‘허용’을 누르세요.
+                • 그다음 앱 제어 권한을 허용하세요.
                 """
         case .microphoneBlocked:
             return """
-                Microphone is switched off, which blocks Continue.
-                • Click Open Settings next to Microphone.
-                • Turn Microphone on, then come back.
+                마이크 접근이 꺼져 있습니다.
+                • 마이크 옆 ‘설정 열기’를 누르세요.
+                • Hey Codex의 마이크 접근을 켠 뒤 돌아오세요.
                 """
         case .needsAccessibility, .accessibilityPendingRelaunch:
             if controller.accessibilityGrantIsStale {
                 return """
-                    Accessibility is blocking Continue, and macOS is ignoring the switch.
-                    • Why: replacing the app, including by an update, makes macOS treat it as                     a new app. The old entry stays visible but no longer counts.
-                    • Open Privacy & Security, Accessibility.
-                    • Select Hey Codex, remove it with the minus button.
-                    • Come back and click Allow.
+                    앱을 교체한 뒤 이전 권한이 적용되지 않고 있습니다.
+                    • 시스템 설정 → 개인정보 보호 및 보안을 여세요.
+                    • ‘기기 제어 및 데이터 접근’ 또는 ‘손쉬운 사용’으로 이동하세요.
+                    • Hey Codex를 선택해 빼기(−) 버튼으로 제거하세요.
+                    • 돌아와서 ‘허용’을 다시 누르세요.
                     """
             }
             return """
-                Accessibility is blocking Continue.
-                • Click Allow next to Accessibility.
-                • Why nothing seems to happen: macOS shows no dialog for this one. It adds                 Hey Codex to Privacy & Security, Accessibility, switched off.
-                • Turn that switch on. That is the actual permission.
-                • This window restarts itself once it is on.
+                단축키 입력을 위한 앱 제어 권한이 필요합니다.
+                • 앱 제어 권한 옆 ‘허용’을 누르세요.
+                • 시스템 설정 → 개인정보 보호 및 보안에서
+                  ‘기기 제어 및 데이터 접근’ 또는 ‘손쉬운 사용’을 여세요.
+                • HeyCodex 스위치를 켜면 앱이 자동으로 다시 실행됩니다.
                 """
         case .ready:
             return ""
@@ -425,7 +424,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
     }
 
     /// Builds hint text with menu item names set in bold. Without it a sentence
-    /// like "Pick Use My Own Wake Phrase from the menu" gives the reader no way
+    /// like "Pick 나만의 호출어 설정 from the menu" gives the reader no way
     /// to tell where the instruction stops and the menu item starts.
     private func hint(_ text: String, bold: [String]) -> NSAttributedString {
         let attributed = NSMutableAttributedString(string: text, attributes: [
@@ -463,12 +462,12 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
                                          option: option.state == .on,
                                          command: command.state == .on)
         } catch {
-            heading.stringValue = "That hotkey will not work"
+            heading.stringValue = "사용할 수 없는 단축키입니다"
             body.stringValue = error.localizedDescription
             return
         }
         primary.isEnabled = false
-        primary.title = controller.isChatGPTRunning ? "Testing…" : "Starting ChatGPT…"
+        primary.title = controller.isChatGPTRunning ? "테스트 중…" : "ChatGPT 실행 중…"
         controller.testVoiceShortcut { [weak self] result in
             guard let self else { return }
             self.primary.isEnabled = true
@@ -476,28 +475,27 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
             self.window?.makeKeyAndOrderFront(nil)
             switch result {
             case .success:
-                self.heading.stringValue = "You're all set 🎉"
+                self.heading.stringValue = "설정이 끝났습니다 🎉"
                 self.setBody("""
-                    ChatGPT Voice should have just opened. Now try it for real: say \
-                    “\(self.controller.settings.wakePhrase)” out loud from any app.
+                    ChatGPT 음성 모드가 열렸는지 확인하세요. 이제 어느 앱에서든 \
+                    “\(self.controller.settings.wakePhrase)”라고 말해 보세요.
 
-                    🔍  Look for the small icon in your menu bar. That is home now.
-                    ✨  Change your phrase, tune sensitivity, or re-test from there.
-                    🙌  That is everything. Go talk to it.
+                    🔍  메뉴 막대의 작은 아이콘에서 Hey Codex를 찾을 수 있습니다.
+                    ✨  호출어 변경, 민감도 조절, 테스트도 그곳에서 할 수 있습니다.
                     """)
                 self.detail.attributedStringValue = self.hint("""
-                    Nothing opened? Then ChatGPT's Voice chat hotkey is not \(self.controller.settings.voiceShortcut.displayString) after all.
+                    아무것도 열리지 않았나요? ChatGPT의 음성 단축키가 \(self.controller.settings.voiceShortcut.displayString)인지 확인하세요.
 
-                    Check it in ChatGPT under Settings, then Voice. Correct it above and test again.
-                    """, bold: ["Settings", "Voice"])
-                self.primary.title = "Test Again"
+                    ChatGPT의 설정 → 음성에서 확인하고 위의 단축키를 맞춘 뒤 다시 테스트하세요.
+                    """, bold: ["설정", "음성"])
+                self.primary.title = "다시 테스트"
                 self.hotkeyStack.isHidden = false
-                self.secondary.title = "Done"
+                self.secondary.title = "완료"
                 self.secondary.keyEquivalent = "\r"
             case .failure(let error):
-                self.heading.stringValue = "That did not go through"
+                self.heading.stringValue = "음성 모드를 열지 못했습니다"
                 self.body.stringValue = error.localizedDescription
-                self.primary.title = "Try Again"
+                self.primary.title = "다시 시도"
             }
         }
     }
@@ -517,7 +515,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
         let view = NSStackView()
         var onAction: (() -> Void)?
         private let mark = NSTextField(labelWithString: "")
-        private let button = NSButton(title: "Allow", target: nil, action: nil)
+        private let button = NSButton(title: "허용", target: nil, action: nil)
         private let titleLabel: NSTextField
 
         init(title: String, reason: String) {
@@ -551,7 +549,7 @@ final class SetupWindowController: NSWindowController, NSWindowDelegate {
 
         @objc private func tapped() { onAction?() }
 
-        func setGranted(_ granted: Bool, actionTitle: String = "Allow") {
+        func setGranted(_ granted: Bool, actionTitle: String = "허용") {
             button.title = actionTitle
             mark.stringValue = granted ? "✓" : "○"
             mark.textColor = granted ? .systemGreen : .secondaryLabelColor

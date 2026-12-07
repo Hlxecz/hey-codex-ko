@@ -15,6 +15,7 @@ Models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01/*
 !Models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01/bpe.vocab
 Sources/CSherpaOnnx/sherpa-onnx.xcframework/
 Tests/HeyClaudeKitTests/Fixtures/*.wav
+Tests/HeyCodexKitTests/Fixtures/*.wav
 *.onnx
 
 # Fonts: General Sans (ITF Free Font License) is NOT redistributable — keep the

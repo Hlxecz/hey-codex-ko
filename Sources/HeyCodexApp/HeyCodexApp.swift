@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let menu = NSMenu()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let image = NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "Hey Codex listener") {
+        if let image = NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "Hey Codex 음성 감지") {
             image.isTemplate = true
             statusItem.button?.image = image
         }
@@ -94,20 +94,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        menu.addItem(item("Report an Issue…", #selector(reportIssue)))
-        let login = item("Start at Login", #selector(toggleLoginItem))
+        menu.addItem(item("문제 신고…", #selector(reportIssue)))
+        let login = item("로그인 시 실행", #selector(toggleLoginItem))
         login.state = LoginItem.isEnabled ? .on : .off
         if LoginItem.isBlockedByUser {
             login.isEnabled = false
-            login.toolTip = "Switched off for Hey Codex in System Settings, Login Items."
+            login.toolTip = "시스템 설정의 로그인 항목에서 Hey Codex가 비활성화되어 있습니다."
         }
         menu.addItem(login)
-        menu.addItem(item("About Hey Codex", #selector(showAbout)))
+        menu.addItem(item("Hey Codex 정보", #selector(showAbout)))
         menu.addItem(.separator())
-        let privacy = NSMenuItem(title: "Everything you say stays on this Mac", action: nil, keyEquivalent: "")
+        let privacy = NSMenuItem(title: "호출어 감지는 이 Mac에서만 처리합니다", action: nil, keyEquivalent: "")
         privacy.isEnabled = false
         menu.addItem(privacy)
-        menu.addItem(item("Quit Hey Codex", #selector(quit)))
+        menu.addItem(item("Hey Codex 종료", #selector(quit)))
         refreshStatusIcon(state)
     }
 
@@ -116,19 +116,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// closes the instant the user clicks anything, which is exactly when they
     /// leave for System Settings.
     private func buildSetupMenu(_ state: SetupState) {
-        addHeading("Finish setting up Hey Codex")
-        menu.addItem(action("Open Setup…", #selector(openSetup)))
+        addHeading("Hey Codex 설정을 완료해 주세요")
+        menu.addItem(action("초기 설정 열기…", #selector(openSetup)))
         switch state {
-        case .needsMicrophone:            addNote("Next up: the microphone.")
-        case .microphoneBlocked:          addNote("Microphone access is switched off right now.")
-        case .needsAccessibility:         addNote("Next up: Accessibility.")
-        case .accessibilityPendingRelaunch: addNote("Restarting to pick up that permission…")
-        case .ready:                      addNote("Just the test left.")
+        case .needsMicrophone:            addNote("마이크 권한이 필요합니다.")
+        case .microphoneBlocked:          addNote("마이크 접근이 꺼져 있습니다.")
+        case .needsAccessibility:         addNote("앱 제어 권한이 필요합니다.")
+        case .accessibilityPendingRelaunch: addNote("권한을 적용하기 위해 다시 실행하는 중…")
+        case .ready:                      addNote("음성 모드 테스트만 남았습니다.")
         }
         if !controller.isChatGPTInstalled {
             menu.addItem(.separator())
-            addNote("The ChatGPT desktop app is not installed.")
-            menu.addItem(item("Get ChatGPT for Mac…", #selector(openChatGPTDownload)))
+            addNote("ChatGPT 데스크톱 앱이 설치되어 있지 않습니다.")
+            menu.addItem(item("Mac용 ChatGPT 다운로드…", #selector(openChatGPTDownload)))
         }
     }
 
@@ -136,26 +136,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Always name the phrase. "Listening locally" told the user nothing
         // about what to actually say.
         let title = controller.isListening && controller.isArmed
-            ? "Listening for “\(controller.settings.wakePhrase)”"
+            ? "“\(controller.settings.wakePhrase)” 호출 대기 중"
             : controller.status.menuText
         let state = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         state.isEnabled = false
         menu.addItem(state)
         if let update = controller.availableUpdate {
-            menu.addItem(action("Update available: \(update.version)", #selector(openUpdate)))
+            menu.addItem(action("새 버전: \(update.version)", #selector(openUpdate)))
         }
         menu.addItem(.separator())
 
         if !controller.isArmed {
-            menu.addItem(item("End Voice Session", #selector(endVoiceSession)))
+            menu.addItem(item("음성 대화 종료", #selector(endVoiceSession)))
             if !controller.isVoiceStateVerified {
-                menu.addItem(item("Voice Already Closed, Reset", #selector(rearmVoice)))
+                menu.addItem(item("이미 음성 대화를 닫았어요: 감지 재개", #selector(rearmVoice)))
             }
             menu.addItem(.separator())
         }
         if !controller.isChatGPTInstalled {
-            addNote("The ChatGPT desktop app is not installed.")
-            menu.addItem(item("Get ChatGPT for Mac…", #selector(openChatGPTDownload)))
+            addNote("ChatGPT 데스크톱 앱이 설치되어 있지 않습니다.")
+            menu.addItem(item("Mac용 ChatGPT 다운로드…", #selector(openChatGPTDownload)))
             menu.addItem(.separator())
         }
         // Until a launch has actually been observed to work, put the test first
@@ -163,18 +163,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // app's first ever attempt, with nothing proven and no way to see that
         // the shortcut went nowhere.
         if !controller.isVoiceStateVerified {
-            menu.addItem(action("Try It Now: Test ChatGPT Voice", #selector(testVoiceShortcut)))
-            addNote("Worth doing once, so you know the hotkey lines up.")
+            menu.addItem(action("지금 ChatGPT 음성 모드 테스트", #selector(testVoiceShortcut)))
+            addNote("한 번 테스트해 단축키가 맞는지 확인하세요.")
         } else {
-            menu.addItem(item("Test ChatGPT Voice Shortcut", #selector(testVoiceShortcut)))
+            menu.addItem(item("ChatGPT 음성 단축키 테스트", #selector(testVoiceShortcut)))
         }
         let phraseTitle = controller.hasEnrolledWakePhrase
-            ? "Wake Phrase: “\(controller.settings.wakePhrase)”…"
-            : "Use My Own Wake Phrase…"
+            ? "호출어: “\(controller.settings.wakePhrase)”…"
+            : "나만의 호출어 설정…"
         menu.addItem(item(phraseTitle, #selector(enrollWakePhrase)))
-        menu.addItem(item("Settings…", #selector(openSettings)))
-        menu.addItem(item("Setup & Diagnostics…", #selector(openSetup)))
-        menu.addItem(item("Check for Updates…", #selector(checkForUpdates)))
+        menu.addItem(item("설정…", #selector(openSettings)))
+        menu.addItem(item("초기 설정 및 진단…", #selector(openSetup)))
+        menu.addItem(item("업데이트 확인…", #selector(checkForUpdates)))
     }
 
     private func addHeading(_ text: String) {
@@ -225,8 +225,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = image
         }
         button.toolTip = state.isComplete
-            ? "Hey Codex - listening for “\(controller.settings.wakePhrase)”"
-            : "Hey Codex - setup not finished"
+            ? "Hey Codex — “\(controller.settings.wakePhrase)” 호출 대기 중"
+            : "Hey Codex — 설정이 완료되지 않았습니다"
     }
 
     private func startSetupPolling() {
@@ -323,20 +323,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let alert = NSAlert()
             switch status {
             case .upToDate:
-                alert.messageText = "Hey Codex is up to date"
-                alert.informativeText = "You are running \(self?.controller.appVersion ?? "")."
-                alert.addButton(withTitle: "OK")
+                alert.messageText = "최신 버전을 사용 중입니다"
+                alert.informativeText = "현재 버전: \(self?.controller.appVersion ?? "")"
+                alert.addButton(withTitle: "확인")
                 alert.runModal()
             case .available(let version, let url):
-                alert.messageText = "\(version) is available"
-                alert.informativeText = "You are running \(self?.controller.appVersion ?? "")."
-                alert.addButton(withTitle: "View Release")
-                alert.addButton(withTitle: "Later")
+                alert.messageText = "새 버전 \(version)을 사용할 수 있습니다"
+                alert.informativeText = "현재 버전: \(self?.controller.appVersion ?? "")"
+                alert.addButton(withTitle: "릴리스 보기")
+                alert.addButton(withTitle: "나중에")
                 if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(url) }
             case .failed(let reason):
-                alert.messageText = "Could not check for updates"
+                alert.messageText = "업데이트를 확인하지 못했습니다"
                 alert.informativeText = reason
-                alert.addButton(withTitle: "OK")
+                alert.addButton(withTitle: "확인")
                 alert.runModal()
             }
         }
@@ -348,24 +348,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func showAbout() {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development build"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "개발 버전"
         let alert = NSAlert()
         alert.messageText = "Hey Codex \(version)"
         alert.informativeText = """
-            Say a phrase, ChatGPT Voice opens. That is the whole idea.
+            “Hey Codex”라고 부르면 ChatGPT 음성 모드가 열립니다.
 
-            Hey Codex listens on this Mac for one phrase and nothing else, then \
-            presses the same Voice hotkey you set up in ChatGPT. No recording, \
-            no uploads, no account.
+            호출어를 이 Mac에서 감지한 뒤 ChatGPT의 음성 단축키를 누릅니다.
+            호출어 감지용 음성을 녹음하거나 외부로 전송하지 않습니다.
 
-            Once a day it asks GitHub whether there is a newer version, which \
-            you can switch off in Settings. It never installs anything by itself.
+            하루 한 번 GitHub에서 새 버전을 확인하며, 설정에서 끌 수 있습니다.
+            업데이트를 자동으로 설치하지는 않습니다.
 
-            Free and open source under GPL-3.0, built on the excellent \
-            littlemelon77/hey-claude.
+            한국어 UI 버전 · 영어 호출어 “Hey Codex”
+            GPL-3.0 오픈 소스 · 원작: littlemelon77/hey-claude.
             """
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "View on GitHub")
+        alert.addButton(withTitle: "확인")
+        alert.addButton(withTitle: "GitHub에서 보기")
         if alert.runModal() == .alertSecondButtonReturn {
             NSWorkspace.shared.open(URL(string: "https://github.com/cyburke/hey-codex")!)
         }

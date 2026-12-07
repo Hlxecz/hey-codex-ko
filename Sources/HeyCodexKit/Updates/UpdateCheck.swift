@@ -59,10 +59,10 @@ public enum UpdateCheck {
                               latestTag: String?,
                               releaseURL: URL?) -> UpdateStatus {
         guard let latestTag, let latest = ReleaseVersion(latestTag) else {
-            return .failed("Could not read the latest version.")
+            return .failed("최신 버전 정보를 읽지 못했습니다.")
         }
         guard let current = ReleaseVersion(currentVersion) else {
-            return .failed("This build has no version number.")
+            return .failed("이 빌드에는 버전 번호가 없습니다.")
         }
         guard current < latest else { return .upToDate }
         return .available(version: latest.raw, url: releaseURL ?? releasesPage)
